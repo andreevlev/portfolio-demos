@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Кромка · Мебельная мастерская</title>
+<link rel="icon" href="kromka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+ <div class="logo"><img src="kromka.svg" alt="" width="42" height="42">Кромка</div>
+ <nav id="menu" aria-label="Разделы"></nav>
+ <small class="brand">Демо · Вымышленные данные</small>
+</header>
+<main>
+ <header class="pageHeading">
+  <h1 id="title">Заказы</h1><span id="today"></span>
+  <button class="primary" id="add" disabled>＋ Новый заказ</button>
+ </header>
+ <div id="metrics" hidden></div>
+ <section id="tools" aria-label="Поиск и фильтры заказов" hidden>
+  <div class="toolbar">
+   <label class="searchbox"><input type="search" id="search" placeholder="Изделие, клиент, №, телефон" aria-label="Поиск заказов"></label>
+   <select id="filter" aria-label="Фильтр заказов">
+    <option value="current">Все заказы</option><option value="active">В работе</option>
+    <option value="today">Срок сегодня</option><option value="late">Просрочено</option>
+    <option value="lead">Без договора</option><option value="paid">Есть оплата</option>
+    <option value="debt">К доплате</option><option value="done">Завершённые</option><option value="cancel">Отменённые</option>
+   </select>
+   <button id="filters" aria-label="Дополнительные фильтры" aria-expanded="false" aria-controls="moreFilters"></button>
+   <button id="late" aria-pressed="false"></button>
+   <div class="switch" role="group" aria-label="Вид заказов"><button id="table">Список</button><button id="board">Доска</button></div>
+  </div>
+  <div id="moreFilters" hidden>
+   <label>Этап<select id="stageFilter"></select></label>
+   <label>Ответственный<select id="ownerFilter"></select></label>
+   <label>Сортировка<select id="sortFilter"></select></label>
+  </div>
+  <div class="match" hidden><span id="result" role="status"></span><button id="clear" class="textButton">Сбросить фильтры</button></div>
+ </section>
+ <section id="clientTools" hidden aria-label="Поиск клиентов">
+  <label class="searchbox"><input type="search" id="clientSearch" placeholder="Клиент, телефон или № заказа" aria-label="Поиск клиентов"></label>
+  <label class="check"><input id="debtOnly" type="checkbox"> Только с остатком</label>
+  <small id="clientCount" role="status"></small>
+ </section>
+ <section id="weekTools" hidden aria-label="Период календаря">
+  <div class="weeknav">
+   <button data-shift="-7" aria-label="Предыдущая неделя">‹</button>
+   <button data-shift="0">Сегодня</button>
+   <button data-shift="7" aria-label="Следующая неделя">›</button>
+   <label class="dateJump"><span id="weekTitle"></span><input id="startDay" type="date" min="2000-01-01" max="2099-12-25" aria-label="Показать неделю с даты"></label>
+  </div>
+  <select id="weekOwner" aria-label="Выезды сотрудника"></select>
+ </section>
+ <div id="status" role="alert"></div>
+ <div id="content"></div>
+ <div class="bottom"><small id="storage"></small><button id="reset" disabled>Сбросить демо</button></div>
+</main>
+<div id="toast" hidden><span role="status"></span><button id="undo" hidden>Отменить</button><button id="dismiss" aria-label="Скрыть уведомление">✕</button></div>
+<dialog id="modal" aria-labelledby="heading">
+ <form id="edit" novalidate autocomplete="off">
+  <header class="drawerTop">
+   <div class="line"><h2 id="heading"></h2><button id="previewSheet" type="button">Лист заказа</button><button type="button" id="close" class="close" aria-label="Закрыть">✕</button></div>
+   <div class="tabs" id="tabs" role="tablist" aria-label="Разделы заказа">
+    <button type="button" role="tab" id="basicTab" aria-controls="basic">Заказ</button>
+    <button type="button" role="tab" id="visitsTab" aria-controls="visits">Выезды</button>
+    <button type="button" role="tab" id="specTab" aria-controls="spec">Изделие</button>
+    <button type="button" role="tab" id="logTab" aria-controls="log">История</button>
+   </div>
+  </header>
+  <section role="tabpanel" aria-labelledby="basicTab" id="basic">
+   <div id="itemRow"><button type="button" id="preview" aria-label="Выбрать изображение изделия"></button><label>Изделие<input name="item" maxlength="70" required placeholder="Например, шкаф в прихожую"></label></div>
+   <div class="line contactLine"><b>Клиент</b><button type="button" class="textButton" id="chooseClient" aria-expanded="false" aria-controls="clientPicker">Выбрать из базы</button></div>
+   <div id="clientPicker" hidden>
+    <input type="search" id="clientLookup" aria-label="Найти покупателя" placeholder="Имя или телефон">
+    <div id="choices"></div><button type="button" class="textButton" id="freshContact">＋ Новый клиент</button>
+   </div>
+   <input name="clientId" type="hidden" value="0">
+   <div class="grid" id="contactFields">
+    <label>Имя или компания<input name="client" maxlength="60" required placeholder="Имя клиента"></label>
+    <label>Телефон<input type="tel" name="phone" maxlength="40" placeholder="+7 (000) 000-00-00"></label>
+   </div>
+   <div id="matches" hidden></div>
+   <div class="grid" id="fields">
+    <label>Этап<span class="formStage"><select name="stage"></select></span></label>
+    <label>Ответственный<input name="owner" maxlength="60" list="staff" required></label>
+    <label>Срок сдачи<input name="due" type="date" min="2000-01-01" max="2099-12-31"></label>
+    <label>Цена, ₽<input name="price" type="number" min="1" max="999999999" step="1" inputmode="numeric" placeholder="Можно указать позже"></label>
+   </div>
+   <datalist id="staff"></datalist>
+   <label class="check signed"><input type="checkbox" name="confirmed">Договор заключён</label>
+   <section id="billing" aria-label="Оплата">
+    <div id="calc" aria-live="polite"></div>
+    <div class="payButtons">
+     <button type="button" id="plusPay">＋ Платёж</button>
+     <button type="button" id="full">Оплатить полностью</button>
+     <button type="button" id="refund">Возврат</button>
+    </div>
+    <div id="payment" hidden>
+     <label><span id="paymentTitle"></span><input id="delta" type="number" min="1" max="999999999" step="1" inputmode="numeric" placeholder="Сумма в рублях"></label>
+     <button type="button" id="removePay" aria-label="Отменить ввод платежа">✕</button>
+    </div>
+    <small id="payHint"></small>
+   </section>
+   <label>Комментарий<textarea name="note" maxlength="400" rows="2" placeholder="Что важно учесть в заказе"></textarea></label>
+  </section>
+  <section role="tabpanel" id="visits" aria-labelledby="visitsTab" hidden>
+   <div id="appointments"></div>
+   <div id="overlap" role="status" hidden></div>
+  </section>
+  <section role="tabpanel" id="spec" aria-labelledby="specTab" hidden>
+   <div id="gallery" role="group" aria-label="Фото изделия"></div>
+   <input type="hidden" name="pic">
+   <div class="grid" id="extra"></div>
+   <h3>Себестоимость</h3>
+   <div class="grid" id="costs"></div>
+   <div id="estimate" aria-live="polite"></div>
+  </section>
+  <section role="tabpanel" id="log" aria-labelledby="logTab" hidden>
+   <div id="ledger"></div><h3>История изменений</h3><div id="history"></div>
+  </section>
+  <div id="conflict" hidden role="alert"></div>
+  <footer><div id="msg" role="alert"></div><button type="button" id="cancel">Закрыть</button><button type="submit" class="primary" id="save">Сохранить</button></footer>
+ </form>
+</dialog>
+<dialog id="scheduler" class="compact" aria-labelledby="planTitle">
+ <form id="plan">
+  <div class="line"><h2 id="planTitle">Назначить выезд</h2><button type="button" data-close="scheduler" class="close" aria-label="Закрыть">✕</button></div>
+  <label>Заказ<select id="planOrder"></select></label>
+  <label>Тип выезда<select id="planKind"><option value="measure">Замер</option><option value="install">Монтаж</option></select></label>
+  <small id="planHint"></small>
+  <button class="primary">Указать время и адрес</button>
+ </form>
+</dialog>
+<dialog id="contact" class="compact" aria-labelledby="contactTitle">
+ <form id="editContact" autocomplete="off">
+  <div class="line"><h2 id="contactTitle">Контакты клиента</h2><button type="button" data-close="contact" class="close" aria-label="Закрыть">✕</button></div>
+  <label>Имя или компания<input id="contactName" required maxlength="60" pattern=".*\S.*"></label>
+  <label>Телефон<input id="contactPhone" type="tel" maxlength="40"></label>
+  <small id="contactHint"></small><div id="contactError" role="alert"></div>
+  <button class="primary">Сохранить</button>
+ </form>
+</dialog>
+<dialog id="printView" aria-label="Лист заказа">
+ <div class="line printTools"><button type="button" data-close="printView">Назад</button><button type="button" id="print" class="primary">Печать / PDF</button></div>
+ <article id="sheet"></article>
+</dialog>
+<script src="crm.min.js"></script>
+</body></html>
