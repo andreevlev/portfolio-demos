@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спица — велосипеды и аксессуары</title>
+<link rel="icon" href="./orbit.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#" class="logo"><img src="./orbit.svg" alt="">СПИЦА</a>
+<nav id="links">
+<button id="bikes" aria-expanded="false">Велосипеды <span>⌄</span></button>
+<button data-section="5">Аксессуары</button>
+<button id="finder">Подбор велосипеда</button>
+<a href="#about">О бренде</a>
+</nav>
+<button id="searchBtn" aria-label="Поиск" aria-controls="query"><i data-i="search"></i></button>
+<button id="likes" aria-label="Избранное"><i data-i="heart"></i><b id="saved" hidden></b></button>
+<button id="bag" aria-label="Корзина"><i data-i="bag"></i><span>Корзина</span><b id="count">0</b></button>
+<button id="menu" aria-label="Меню" aria-expanded="false"><svg width="22" height="22" stroke="currentColor" stroke-width="2"><path d="M1 5H21M1 12H21M1 19H21"/></svg></button>
+<div id="types" hidden></div>
+</div></header>
+<main>
+<section id="hero" aria-label="Подборка моделей"></section>
+<section id="shop" class="wrap">
+<div class="line"><h2 id="title">Каталог</h2><span id="total"></span><button id="reset" hidden>Сбросить всё</button><label class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Поиск по каталогу" placeholder="Найти велосипед или аксессуар"></label></div>
+<div class="toolbar"><div id="tabs"></div>
+<button id="filters"><i data-i="filter"></i>Фильтры</button>
+<label class="sort"><i data-i="sort"></i><span id="sorttext">По популярности</span><select id="sort" aria-label="Сортировка"><option>По популярности</option><option>Сначала дешевле</option><option>Сначала дороже</option></select></label></div>
+<div id="items"></div>
+</section>
+</main>
+<footer id="about"><div class="wrap">
+<div><a class="logo" href="#"><img src="./orbit.svg" alt="">СПИЦА</a>
+<p>Городские улицы, лесные тропы, горные перевалы. В «Спице» для каждого маршрута есть свой велосипед.</p></div>
+<div><a href="#shop">Каталог ↑</a><details><summary>Доставка</summary>Самовывоз сегодня бесплатно. Доставка курьером завтра — 790 ₽. Оба варианта доступны в демозаказе.</details><details><summary>О проекте</summary>«Спица» — вымышленный бренд. Все модели и цены приведены для демонстрации интернет-магазина.</details></div></div>
+<div class="wrap">© 2026 Спица · Демонстрационный проект</div></footer>
+<dialog id="panel"></dialog>
+<script src="store.min.js"></script>
+</body></html>
