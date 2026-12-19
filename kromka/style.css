@@ -247,7 +247,8 @@ body:has(dialog[open]){overflow:hidden}
 .visitForm .line{margin-bottom:10px}
 #same{margin-top:6px}
 #overlap,#conflict{background:#fff4e3;color:#713c13;padding:13px;border-radius:9px;margin:0 0 15px;overflow-wrap:anywhere}
-#conflict p{margin:8px 0}#conflict button{margin-top:5px;font-size:14px}
+#conflict p{margin:8px 0}#conflict button{margin-top:5px;font-size:14px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#sheetNotice{background:#fff4e3;color:#713c13;padding:12px 16px;font-size:14px}
 #gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:2px 0 20px}
 #gallery button{border:none;padding:0;background:var(--soft);color:var(--muted);border-radius:8px;font-size:13px;position:relative;aspect-ratio:1.53}
 #gallery button[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--brown);color:var(--brown)}
@@ -281,7 +282,7 @@ footer{bottom:0;border-top:1px solid var(--line);padding:14px 0;flex-wrap:wrap}
 @media print{
  @page{size:A4;margin:15mm}
  html,body{height:auto!important;min-height:0;background:white}
- body:has(#printView[open])>*:not(#printView),.printTools,dialog::backdrop{display:none!important}
+ body:has(#printView[open])>*:not(#printView),.printTools,#sheetNotice,dialog::backdrop{display:none!important}
  #printView[open]{position:static;inset:auto;margin:0;width:100%;height:auto;max-height:none;max-width:none;overflow:visible;border-radius:0}
  #sheet{padding:0;font-size:11pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  #sheet .sheetTitle,#sheet dl div,#sheet .stat{break-inside:avoid}
